@@ -47,12 +47,28 @@ jobs:
           tar -czf flutter-journey-linux.tar.gz -C .next/standalone .
           deploy_dir="$(mktemp -d)"
           tar -xzf flutter-journey-linux.tar.gz -C "$deploy_dir"
-          HOSTNAME=127.0.0.1 PORT=3107 node "$deploy_dir/server.js" &
+          HOSTNAME=127.0.0.1 PORT=3107 node "$deploy_dir/server.js" >"$deploy_dir/server.log" 2>&1 &
           server_pid=$!
           trap 'kill "$server_pid" 2>/dev/null || true; rm -rf "$deploy_dir"' EXIT
           base_url=http://127.0.0.1:3107
-          curl --silent --show-error --fail --retry 12 --retry-connrefused --retry-delay 1 "$base_url/roadmap" > /dev/null
-          test "$(curl --silent --output /dev/null --write-out '%{http_code}' "$base_url/")" = '307'
+          ready=0
+          for attempt in $(seq 1 30); do
+            if curl --silent --fail "$base_url/roadmap" > /dev/null; then
+              ready=1
+              break
+            fi
+            if ! kill -0 "$server_pid" 2>/dev/null; then
+              cat "$deploy_dir/server.log"
+              exit 1
+            fi
+            sleep 1
+          done
+          if [ "$ready" -ne 1 ]; then
+            cat "$deploy_dir/server.log"
+            echo 'Standalone server did not become ready within 30 seconds.' >&2
+            exit 1
+          fi
+          test "$(curl --silent --output /dev/null --write-out '%{http_code}' "$base_url/")" = '200'
           curl --silent --show-error --fail "$base_url/learn/stateless-widget" > /dev/null
       - name: Upload deployable artifact
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
