@@ -21,6 +21,12 @@ pnpm build
 pnpm start
 ```
 
+## GitHub Actions
+
+Workflow CI/CD chạy khi có pull request vào `main`, khi push lên `main` hoặc khi chạy thủ công. Workflow kiểm tra lint, TypeScript, production build và smoke test trên gói đã giải nén. Các lần chạy trên `main` lưu gói standalone Linux trong mục Artifacts.
+
+Giải nén `flutter-journey-linux.tar.gz` trên môi trường Linux có Node.js 24, rồi chạy `node server.js` trong thư mục đã giải nén. Đặt `PORT` và `HOSTNAME` theo môi trường hosting.
+
 ## Kiến trúc
 
 - App Router định nghĩa route và render nội dung bài học ở server. Các phần cần browser state nằm trong Client Components.
