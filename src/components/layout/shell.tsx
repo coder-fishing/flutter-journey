@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState, type ReactNode } from 'react';
-import { ArrowRight, BookOpen, Check, ChevronDown, Circle, CloudOff, Code2, Map, Menu, Moon, NotebookPen, Search, Settings, Sun, X } from 'lucide-react';
+import { ArrowRight, BookOpen, Check, ChevronDown, Circle, CloudOff, Code2, Map, Menu, Moon, NotebookPen, Search, Settings, Sun, UserRound, X } from 'lucide-react';
 import { lessonById, searchLessons, stages } from '@/features/lessons/curriculum';
 import { continueId, nextLesson, openStage, setPreferences, statusOf, useJourney } from '@/features/progress/store';
 import { Button } from '@/components/ui/button';
@@ -42,6 +42,7 @@ export function Shell({ children }: { children: ReactNode }) {
     { href: `/learn/${continueId(data)}`, label: 'Tiếp tục học', icon: BookOpen },
     { href: '/notes', label: 'Tất cả ghi chú', icon: NotebookPen },
     { href: '/settings', label: 'Cài đặt', icon: Settings },
+    { href: '/account', label: 'Tài khoản', icon: UserRound },
   ];
 
   return <>

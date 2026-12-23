@@ -44,10 +44,11 @@ App lưu tiến độ, ghi chú, bài mở gần nhất, giao diện và trạng
 ## Chuẩn bị Supabase
 
 1. Áp dụng migration trong `supabase/migrations` bằng Supabase CLI hoặc SQL Editor.
-2. Cấu hình Supabase Auth và truyền URL dự án, publishable key cùng hàm cung cấp access token của người đã đăng nhập vào `supabasePersistence`.
-3. Ghép luồng đồng bộ vào màn hình cài đặt bằng cách đọc cả hai snapshot và cho người dùng quyết định bản cần giữ trước khi ghi. Mỗi lần adapter ghi sẽ thay toàn bộ snapshot cloud của người đó trong một transaction.
+2. Sao chép `.env.example` thành `.env.local`. Điền Project URL và Publishable key từ Supabase **Connect**. Thêm hai biến tương ứng vào môi trường Vercel để bật trang **Tài khoản** trên web.
+3. Bật Email provider trong Supabase Auth. Trong **Authentication → URL Configuration**, đặt Site URL là domain production và thêm URL kết thúc bằng `/account` cho từng origin bạn dùng. Ví dụ `http://localhost:3000/account` và `https://<project>.vercel.app/account`. Nếu dùng xác nhận email, mở link trên cùng trình duyệt đã đăng ký để hoàn tất PKCE.
+4. Đăng ký và đăng nhập tại `/account`. Người học vẫn mở được giáo trình khi chưa có tài khoản.
 
-Migration bật RLS theo user ID cho tiến độ, ghi chú và tùy chọn. Adapter có thể đọc và ghi snapshot cho một phiên Supabase Auth đã có. Bản hiện tại chưa có UI đăng nhập, chưa kết nối adapter vào store local và chưa chạy migration trên dự án Supabase thật.
+Migration bật RLS theo user ID cho tiến độ, ghi chú và tùy chọn. Adapter có thể đọc và ghi snapshot cho một phiên Supabase Auth đã có. Đăng nhập quản lý phiên tài khoản; tiến độ và ghi chú vẫn được lưu cục bộ cho đến khi nối adapter vào store.
 
 ## Thêm bài học
 
