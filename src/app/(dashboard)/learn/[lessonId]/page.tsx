@@ -1,13 +1,14 @@
 import Link from 'next/link';
 import { Suspense } from 'react';
 import { notFound } from 'next/navigation';
-import { ArrowLeft, ArrowRight, ChevronRight } from 'lucide-react';
+import { ArrowLeft, ChevronRight } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
 import { Button } from '@/components/ui/button';
 import { CodeBlock } from '@/features/lessons/code-block';
 import { lessonById, lessons, stageById } from '@/features/lessons/curriculum';
 import { materials } from '@/features/lessons/materials';
 import { LessonControls } from '@/features/lessons/lesson-controls';
+import { NextLesson } from '@/features/lessons/next-lesson';
 import { Notes } from '@/features/notes/notes';
 
 const sections = [
@@ -63,7 +64,7 @@ async function LessonContent({ params }: LessonPageProps) {
         <nav className="lesson-pager" aria-label="Các bài liền kề">
           <Button asChild><Link href={previous ? `/learn/${previous.id}` : '/roadmap'}><ArrowLeft />{previous ? 'Bài trước' : 'Về lộ trình'}</Link></Button>
           {previous ? <Button asChild variant="ghost"><Link href="/roadmap">Về lộ trình</Link></Button> : null}
-          {next ? <Button asChild variant="primary"><Link href={`/learn/${next.id}`}>Bài tiếp theo <ArrowRight /></Link></Button> : null}
+          {next ? <NextLesson lessonId={lessonId} lessonTitle={lesson.title} nextId={next.id} nextTitle={next.title} /> : null}
         </nav>
       </div>
       <nav aria-label="Nội dung bài học" className="lesson-outline">{sections.filter(([id]) => id !== 'comparison' || content.comparison).map(([id, label]) => <a key={id} href={`#${id}`}>{label}</a>)}</nav>

@@ -11,7 +11,7 @@ import { statusLabels, type LessonStatus } from '@/lib/storage/model';
 const filters = ['all', 'not_started', 'in_progress', 'completed'] as const;
 
 export function Roadmap() {
-  const { data, save } = useJourney();
+  const { data, progressWritable } = useJourney();
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState<(typeof filters)[number]>('all');
   const [overrides, setOverrides] = useState<Record<string, boolean>>({});
@@ -72,12 +72,12 @@ export function Roadmap() {
                   const status = statusOf(data, lesson.id);
                   return <li key={lesson.id}>
                     <label className={`checkpoint-check status-${status}`} title={statusLabels[status]}>
-                      <input type="checkbox" aria-label={`Hoàn thành ${lesson.title}`} checked={status === 'completed'} disabled={save === 'loading'}
+                      <input type="checkbox" aria-label={`Hoàn thành ${lesson.title}`} checked={status === 'completed'} disabled={!progressWritable}
                         onChange={(event) => setProgress(lesson.id, event.target.checked ? 'completed' : 'not_started')} />
                       {status === 'completed' ? <Check /> : status === 'in_progress' ? <Circle fill="currentColor" /> : null}
                     </label>
                     <Link href={`/learn/${lesson.id}`}>{lesson.title}<ArrowDownRight /></Link>
-                    <select aria-label={`Tiến độ ${lesson.title}`} className={`status-select status-${status}`} value={status} disabled={save === 'loading'} onChange={(event) => setProgress(lesson.id, event.target.value as LessonStatus)}>
+                    <select aria-label={`Tiến độ ${lesson.title}`} className={`status-select status-${status}`} value={status} disabled={!progressWritable} onChange={(event) => setProgress(lesson.id, event.target.value as LessonStatus)}>
                       {Object.entries(statusLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
                     </select>
                   </li>;

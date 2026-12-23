@@ -5,9 +5,6 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   output: process.env.JOURNEY_STANDALONE === "1" ? "standalone" : undefined,
-  async redirects() {
-    return [{ source: "/", destination: "/roadmap", permanent: false }];
-  },
   turbopack: {
     rules: {
       "*.css": {

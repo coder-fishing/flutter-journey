@@ -2,6 +2,8 @@
 
 import { useEffect, useSyncExternalStore } from 'react';
 import { lessons } from '@/features/lessons/curriculum';
+import { currentAccountId, useAccountSession } from '@/features/auth/session';
+import { saveCloudLesson, useCloudProgress } from './cloud-progress';
 import { initialData, localPersistence, storageKey, type LessonStatus, type PersonalNote, type UserData, type UserPreferences } from '@/lib/storage/model';
 
 type SaveState = 'loading' | 'saved' | 'error';
@@ -61,10 +63,27 @@ function update(transform: (data: UserData) => UserData) {
   persist(transform(snapshot.data));
 }
 
-export function useJourney() {
+export function useLocalJourney() {
   const value = useSyncExternalStore(subscribe, () => snapshot, () => serverSnapshot);
   useEffect(initialize, []);
   return value;
+}
+
+export function useJourney() {
+  const local = useLocalJourney();
+  const auth = useAccountSession();
+  const userId = auth.account?.id ?? null;
+  const cloud = useCloudProgress(userId);
+
+  return {
+    ...local,
+    data: userId ? { ...local.data, progress: cloud.progress } : local.data,
+    progressSource: userId ? 'cloud' as const : 'local' as const,
+    progressSave: userId ? cloud.save : local.save,
+    progressWritable: !auth.recovering && auth.status !== 'loading'
+      && (userId ? cloud.loaded && cloud.save !== 'saving' : local.save !== 'loading'),
+    cloudLoaded: cloud.loaded,
+  };
 }
 
 export function statusOf(data: UserData, id: string): LessonStatus {
@@ -80,7 +99,12 @@ export function continueId(data: UserData) {
   return (last && statusOf(data, last) !== 'completed' ? last : nextLesson(data)?.id) ?? lessons[0].id;
 }
 
-export function setProgress(id: string, status: LessonStatus) {
+export async function setProgress(id: string, status: LessonStatus) {
+  const userId = currentAccountId();
+  if (userId) return saveCloudLesson(userId, id, status);
+
+  initialize();
+  const previous = snapshot.data;
   update((data) => ({
     ...data,
     progress: { ...data.progress, [id]: {
@@ -89,13 +113,16 @@ export function setProgress(id: string, status: LessonStatus) {
       lastVisitedAt: data.progress[id]?.lastVisitedAt ?? null,
     } },
   }));
+  if (snapshot.save === 'saved') return true;
+  emit(previous, 'error');
+  return false;
 }
 
 export function visitLesson(id: string) {
   update((data) => ({
     ...data,
     preferences: { ...data.preferences, lastLessonId: id },
-    progress: { ...data.progress, [id]: {
+    progress: currentAccountId() ? data.progress : { ...data.progress, [id]: {
       lessonId: id, status: statusOf(data, id),
       completedAt: data.progress[id]?.completedAt ?? null,
       lastVisitedAt: new Date().toISOString(),

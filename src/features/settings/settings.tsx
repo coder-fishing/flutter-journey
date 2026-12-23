@@ -4,10 +4,10 @@ import { useRef, useState } from 'react';
 import { Download, Upload } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { initialData, parseBackup, type UserData, type UserPreferences } from '@/lib/storage/model';
-import { restoreData, setPreferences, useJourney } from '@/features/progress/store';
+import { restoreData, setPreferences, useLocalJourney } from '@/features/progress/store';
 
 export function JourneySettings() {
-  const { data, save } = useJourney();
+  const { data, save } = useLocalJourney();
   const input = useRef<HTMLInputElement>(null);
   const [pending, setPending] = useState<UserData>();
   const [message, setMessage] = useState('');

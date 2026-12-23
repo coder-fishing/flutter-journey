@@ -7,7 +7,7 @@ import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { Button } from '@/components/ui/button';
 import { lessonById, stages } from '@/features/lessons/curriculum';
-import { addNote, deleteNote, editNote, useJourney } from '@/features/progress/store';
+import { addNote, deleteNote, editNote, useLocalJourney } from '@/features/progress/store';
 import type { PersonalNote } from '@/lib/storage/model';
 
 const formatter = new Intl.DateTimeFormat('vi-VN', { dateStyle: 'short', timeStyle: 'short' });
@@ -37,7 +37,7 @@ function NoteCard({ note, lessonId, open, select }: { note: PersonalNote; lesson
 }
 
 export function Notes({ lessonId }: { lessonId?: string }) {
-  const { data, save } = useJourney();
+  const { data, save } = useLocalJourney();
   const [editing, setEditing] = useState<string | null>(null);
   const [search, setSearch] = useState('');
   const [stage, setStage] = useState('');

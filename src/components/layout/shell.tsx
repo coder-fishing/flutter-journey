@@ -3,24 +3,52 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState, type ReactNode } from 'react';
-import { ArrowRight, BookOpen, Check, ChevronDown, Circle, CloudOff, Code2, Map, Menu, Moon, NotebookPen, Search, Settings, Sun, UserRound, X } from 'lucide-react';
+import { ArrowRight, BookOpen, Check, ChevronDown, Circle, CloudOff, Code2, LogOut, Map, Menu, Moon, NotebookPen, Search, Settings, Sun, UserRound, X } from 'lucide-react';
 import { lessonById, searchLessons, stages } from '@/features/lessons/curriculum';
+import { useAccountSession } from '@/features/auth/session';
+import { retryCloudProgress } from '@/features/progress/cloud-progress';
 import { continueId, nextLesson, openStage, setPreferences, statusOf, useJourney } from '@/features/progress/store';
 import { Button } from '@/components/ui/button';
 import { statusLabels } from '@/lib/storage/model';
+import { getSupabaseBrowserClient } from '@/lib/supabase/browser';
 
 export function Shell({ children }: { children: ReactNode }) {
-  const { data, save } = useJourney();
+  const { data, save, progressSource, progressSave, cloudLoaded } = useJourney();
+  const { account, status: authStatus } = useAccountSession();
   const path = usePathname();
   const [menuPath, setMenuPath] = useState<string | null>(null);
   const [searchPath, setSearchPath] = useState<string | null>(null);
   const [query, setQuery] = useState('');
   const [stageExpansion, setStageExpansion] = useState<Record<string, boolean>>({});
+  const [accountMenuOpen, setAccountMenuOpen] = useState(false);
+  const [accountMenuBusy, setAccountMenuBusy] = useState(false);
+  const [accountMenuError, setAccountMenuError] = useState('');
   const menuOpen = menuPath === path;
   const searchOpen = searchPath === path;
   const activeStage = lessonById.get(path.split('/')[2])?.stageId ?? nextLesson(data)?.stageId;
   const theme = data.preferences.theme;
   const results = searchOpen && query.trim() ? searchLessons(query).slice(0, 8) : null;
+  const accountStatus = account ? 'Đã đăng nhập' : authStatus === 'loading' ? 'Đang kiểm tra phiên…'
+    : authStatus === 'ready' ? 'Chưa đăng nhập' : 'Đăng nhập chưa khả dụng';
+  const accountLabel = account?.email ? `Tài khoản ${account.email} · ${accountStatus}` : `Tài khoản · ${accountStatus}`;
+  const saveLabel = progressSource === 'cloud'
+    ? { loading: 'Đang tải tiến độ…', saved: 'Tiến độ đã lưu trên Supabase', saving: 'Đang lưu tiến độ…', error: cloudLoaded ? 'Chưa lưu được tiến độ' : 'Chưa tải được tiến độ' }[progressSave]
+    : { loading: 'Đang tải dữ liệu…', saved: 'Đã lưu cục bộ', saving: 'Đang lưu…', error: 'Chưa lưu được' }[save];
+
+  async function signOutFromHeader() {
+    if (accountMenuBusy) return;
+    setAccountMenuBusy(true);
+    setAccountMenuError('');
+    try {
+      const { error } = await getSupabaseBrowserClient().auth.signOut({ scope: 'local' });
+      if (error) setAccountMenuError('Không thể đăng xuất. Hãy thử lại.');
+      else setAccountMenuOpen(false);
+    } catch {
+      setAccountMenuError('Không thể đăng xuất. Hãy thử lại.');
+    } finally {
+      setAccountMenuBusy(false);
+    }
+  }
 
   useEffect(() => {
     if (save !== 'loading') document.documentElement.dataset.theme = theme;
@@ -65,14 +93,45 @@ export function Shell({ children }: { children: ReactNode }) {
             {results.length === 0 ? <p role="status">Không tìm thấy bài học</p> : null}
           </div> : null}
         </div>
-        <span className={`save-status ${save === 'error' ? 'error-text' : ''}`} role="status">
-          {save === 'error' ? <CloudOff /> : <Check />}
-          <span>{save === 'loading' ? 'Đang tải dữ liệu…' : save === 'saved' ? 'Đã lưu cục bộ' : 'Chưa lưu được'}</span>
+        <span className={`save-status ${progressSave === 'error' ? 'error-text' : ''}`} role="status" title={saveLabel}>
+          {progressSave === 'error' ? <CloudOff aria-hidden="true" /> : progressSave === 'saved' ? <Check aria-hidden="true" /> : <Circle aria-hidden="true" />}
+          <span>{saveLabel}</span>
         </span>
+        {progressSource === 'cloud' && progressSave === 'error' && !cloudLoaded
+          ? <Button type="button" variant="ghost" onClick={retryCloudProgress}>Tải lại tiến độ</Button> : null}
         <Button variant="ghost" className="icon-button" aria-label="Đổi giao diện sáng hoặc tối" onClick={() => {
           const dark = theme === 'dark' || (theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
           setPreferences({ theme: dark ? 'light' : 'dark' });
         }}>{theme === 'dark' ? <Sun /> : <Moon />}</Button>
+        <div className="header-account-menu-wrap" onMouseEnter={() => setAccountMenuOpen(true)} onMouseLeave={() => setAccountMenuOpen(false)}
+          onFocus={() => setAccountMenuOpen(true)} onBlur={(event) => {
+            if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setAccountMenuOpen(false);
+          }} onKeyDown={(event) => {
+            if (event.key === 'Escape') {
+              setAccountMenuOpen(false);
+              event.currentTarget.querySelector<HTMLButtonElement>('.header-account')?.focus();
+            }
+          }}>
+          <button type="button" className={`header-account ${account ? 'header-account-signed-in' : ''}`}
+            aria-label={accountLabel} title={accountLabel} aria-expanded={accountMenuOpen} aria-controls="header-account-menu"
+            onClick={() => {
+              if (window.matchMedia('(hover: none)').matches) setAccountMenuOpen((open) => !open);
+            }}>
+            <span className="header-account-avatar" aria-hidden="true">
+              {account?.email ? account.email.slice(0, 1).toUpperCase() : <UserRound />}
+            </span>
+            <span className="header-account-copy" aria-hidden="true">
+              <strong>{account?.email || 'Tài khoản'}</strong>
+              <span>{accountStatus}</span>
+            </span>
+          </button>
+          <nav id="header-account-menu" className="header-account-menu" aria-label="Tùy chọn tài khoản" hidden={!accountMenuOpen}>
+            <Link href="/account" aria-current={path === '/account' ? 'page' : undefined} onClick={() => setAccountMenuOpen(false)}><UserRound aria-hidden="true" />Trang tài khoản</Link>
+            <Link href="/settings" aria-current={path === '/settings' ? 'page' : undefined} onClick={() => setAccountMenuOpen(false)}><Settings aria-hidden="true" />Cài đặt</Link>
+            {account ? <button type="button" disabled={accountMenuBusy} onClick={signOutFromHeader}><LogOut aria-hidden="true" />{accountMenuBusy ? 'Đang đăng xuất…' : 'Đăng xuất'}</button> : null}
+            {accountMenuError ? <p role="alert">{accountMenuError}</p> : null}
+          </nav>
+        </div>
       </div>
     </header>
     {menuOpen ? <button className="mobile-overlay" aria-label="Đóng menu điều hướng" onClick={() => setMenuPath(null)} /> : null}
@@ -80,7 +139,10 @@ export function Shell({ children }: { children: ReactNode }) {
       <nav aria-label="Điều hướng chính">
         {nav.map(({ href, label, icon: Icon }) => {
           const active = href.startsWith('/learn/') ? path.startsWith('/learn/') : path === href;
-          return <Link key={label} href={href} className={active ? 'nav-active' : ''} aria-current={active ? 'page' : undefined} onClick={() => setMenuPath(null)}><Icon />{label}</Link>;
+          return <Link key={label} href={href} className={active ? 'nav-active' : ''} aria-current={active ? 'page' : undefined} onClick={() => setMenuPath(null)}>
+            <Icon aria-hidden="true" /><span>{label}</span>
+            {href === '/account' && account ? <span className="nav-session">Đã đăng nhập</span> : null}
+          </Link>;
         })}
       </nav>
       <details open className="sidebar-stages">

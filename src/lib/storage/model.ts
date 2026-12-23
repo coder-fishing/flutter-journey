@@ -9,7 +9,7 @@ export const statusLabels: Record<LessonStatus, string> = {
   not_started: 'Chưa bắt đầu', in_progress: 'Đang học', completed: 'Hoàn thành',
 };
 
-const progressSchema = z.object({
+export const progressSchema = z.object({
   lessonId, status: statusSchema, completedAt: date.nullable(), lastVisitedAt: date.nullable(),
 }).refine((value) => (value.status === 'completed') === (value.completedAt !== null));
 const noteSchema = z.object({
