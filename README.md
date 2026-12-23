@@ -1,36 +1,61 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Flutter Journey
 
-## Getting Started
+Ứng dụng học Flutter bằng tiếng Việt dành cho người đã biết Dart cơ bản hoặc đã làm Android và React Native. Lộ trình có 8 chặng và 63 bài, từ Widget Tree đến phát hành ứng dụng.
 
-First, run the development server:
+## Chạy dự án
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
+Cài Node.js tương thích với Next.js 16 và pnpm 11. Dự án khai báo phiên bản pnpm trong package.json.
+
+```sh
+pnpm install
 pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Mở [localhost:3000](http://localhost:3000). Khi Windows chạy trong sandbox, pnpm và Turbopack có thể cần quyền tạo junction.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```sh
+pnpm lint
+pnpm exec next typegen
+pnpm exec tsc --noEmit
+pnpm build
+pnpm start
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Kiến trúc
 
-## Learn More
+- App Router định nghĩa route và render nội dung bài học ở server. Các phần cần browser state nằm trong Client Components.
+- `src/features/lessons` chứa mục lục với ID ổn định và các bài tiếng Việt theo từng chặng. Shiki tô màu ví dụ ở server.
+- `src/features/roadmap`, `src/features/progress`, `src/features/notes` và `src/features/settings` triển khai chức năng tương ứng.
+- `src/components/ui` chứa component theo mẫu shadcn/ui. Tailwind CSS và CSS variables cung cấp theme, Lucide cung cấp icon.
+- `src/lib/storage` định nghĩa schema Zod và các adapter snapshot. React Markdown kết xuất nội dung ghi chú với HTML thô bị vô hiệu hóa.
 
-To learn more about Next.js, take a look at the following resources:
+## Dữ liệu và sao lưu
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Lần đầu mở app, Widget & Widget Tree và Reusable Widget & Styling được đánh dấu hoàn thành. StatelessWidget là bài đề xuất tiếp theo. Các lần sau dùng bản lưu hiện tại. Mở bài ghi lại lần truy cập, còn đổi trạng thái do người học thực hiện.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+App lưu tiến độ, ghi chú, bài mở gần nhất, giao diện và trạng thái mở chặng trong LocalStorage. Vào Cài đặt để xuất JSON, kiểm tra và khôi phục bản sao lưu. Import thay toàn bộ snapshot sau khi xác nhận. Khi trình duyệt chặn lưu hoặc bản lưu lỗi, header báo chưa lưu được. Bản lưu hỏng được giữ để người dùng quyết định khôi phục hoặc xóa.
 
-## Deploy on Vercel
+## Chuẩn bị Supabase
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+1. Áp dụng migration trong `supabase/migrations` bằng Supabase CLI hoặc SQL Editor.
+2. Cấu hình Supabase Auth và truyền URL dự án, publishable key cùng hàm cung cấp access token của người đã đăng nhập vào `supabasePersistence`.
+3. Ghép luồng đồng bộ vào màn hình cài đặt bằng cách đọc cả hai snapshot và cho người dùng quyết định bản cần giữ trước khi ghi. Mỗi lần adapter ghi sẽ thay toàn bộ snapshot cloud của người đó trong một transaction.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Migration bật RLS theo user ID cho tiến độ, ghi chú và tùy chọn. Adapter có thể đọc và ghi snapshot cho một phiên Supabase Auth đã có. Bản hiện tại chưa có UI đăng nhập, chưa kết nối adapter vào store local và chưa chạy migration trên dự án Supabase thật.
+
+## Thêm bài học
+
+1. Thêm ID cố định, tiêu đề và từ khóa vào đúng chặng trong `src/features/lessons/curriculum.ts`.
+2. Thêm entry cùng ID trong file nội dung dưới `src/features/lessons/content`. Cung cấp phần định nghĩa, cơ chế, ví dụ, bài tập và tài liệu chính thức. Thêm ví dụ đối chiếu React Native khi phù hợp.
+3. Chạy typecheck và build. Bộ nạp nội dung kiểm tra mapping một-một giữa mục lục và bài học.
+
+## Kiểm thử trình duyệt
+
+Script `tests/workflows.py` dùng Python Playwright. Chạy server ở cổng 3107 hoặc định nghĩa `JOURNEY_URL`. Nếu dùng Chrome đã cài trên máy, đặt `JOURNEY_BROWSER` thành đường dẫn executable. Script tạo ảnh kiểm tra và bản sao lưu thử nghiệm dưới `.next/journey-test`.
+
+```sh
+pnpm dev --port 3107
+python tests/workflows.py
+```
+
+Ví dụ Dart là snippet học tập và chạy trong môi trường Flutter phù hợp. App tô màu và cho sao chép mã, không nhúng Dart runtime.
