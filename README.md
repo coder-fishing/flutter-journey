@@ -46,9 +46,13 @@ App lưu tiến độ, ghi chú, bài mở gần nhất, giao diện và trạng
 1. Áp dụng migration trong `supabase/migrations` bằng Supabase CLI hoặc SQL Editor.
 2. Sao chép `.env.example` thành `.env.local`. Điền Project URL và Publishable key từ Supabase **Connect**. Thêm hai biến tương ứng vào môi trường Vercel để bật trang **Tài khoản** trên web.
 3. Bật Email provider trong Supabase Auth. Trong **Authentication → URL Configuration**, đặt Site URL là domain production và thêm URL kết thúc bằng `/account` cho từng origin bạn dùng. Ví dụ `http://localhost:3000/account` và `https://<project>.vercel.app/account`. Nếu dùng xác nhận email, mở link trên cùng trình duyệt đã đăng ký để hoàn tất PKCE.
-4. Đăng ký và đăng nhập tại `/account`. Người học vẫn mở được giáo trình khi chưa có tài khoản.
+4. Đăng ký, đăng nhập hoặc yêu cầu đặt lại mật khẩu tại `/account`. Mở liên kết đặt lại mật khẩu trên cùng trình duyệt đã gửi yêu cầu. Người học vẫn mở được giáo trình khi chưa có tài khoản.
 
-Migration bật RLS theo user ID cho tiến độ, ghi chú và tùy chọn. Adapter có thể đọc và ghi snapshot cho một phiên Supabase Auth đã có. Đăng nhập quản lý phiên tài khoản; tiến độ và ghi chú vẫn được lưu cục bộ cho đến khi nối adapter vào store.
+Migration bật RLS theo user ID cho tiến độ, ghi chú và tùy chọn. Khi đăng nhập, app đọc và ghi từng bài trực tiếp vào `lesson_progress` theo tài khoản. Header báo kết quả đọc hoặc ghi. Nếu lưu thất bại, trạng thái hoàn thành trước đó được giữ và người dùng có thể thử lại.
+
+Khi chưa đăng nhập, tiến độ được lưu trên trình duyệt. Trang Tài khoản cho phép nhập rõ ràng các bài cục bộ chưa có trên Supabase. Việc nhập giữ nguyên các dòng cloud đã tồn tại. Ghi chú, tùy chọn giao diện và sao lưu JSON tiếp tục dùng dữ liệu cục bộ.
+
+Supabase quản lý việc lưu và làm mới phiên trên trình duyệt. Trong Tài khoản, chọn đăng xuất khỏi phiên hiện tại hoặc thu hồi phiên trên tất cả thiết bị. Các thiết bị khác nhận thay đổi khi làm mới phiên hoặc khi token truy cập hết hạn.
 
 ## Thêm bài học
 
@@ -64,5 +68,7 @@ Script `tests/workflows.py` dùng Python Playwright. Chạy server ở cổng 31
 pnpm dev --port 3107
 python tests/workflows.py
 ```
+
+Chạy `python tests/auth.py` với một bản app đã cấu hình Supabase để kiểm tra giao diện và vòng đời phiên qua phản hồi API mô phỏng.
 
 Ví dụ Dart là snippet học tập và chạy trong môi trường Flutter phù hợp. App tô màu và cho sao chép mã, không nhúng Dart runtime.
