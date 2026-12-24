@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState, type ReactNode } from 'react';
-import { ArrowRight, BookOpen, Check, ChevronDown, Circle, CloudOff, Code2, LogOut, Map, Menu, Moon, NotebookPen, Search, Settings, Sun, UserRound, X } from 'lucide-react';
+import { ArrowRight, BookOpen, Check, ChevronDown, Circle, ClipboardList, CloudOff, Code2, LogOut, Map, Menu, Moon, NotebookPen, Search, Settings, Sun, UserRound, X } from 'lucide-react';
 import { lessonById, searchLessons, stages } from '@/features/lessons/curriculum';
 import { useAccountSession } from '@/features/auth/session';
 import { retryCloudProgress } from '@/features/progress/cloud-progress';
@@ -25,7 +25,8 @@ export function Shell({ children }: { children: ReactNode }) {
   const [accountMenuError, setAccountMenuError] = useState('');
   const menuOpen = menuPath === path;
   const searchOpen = searchPath === path;
-  const activeStage = lessonById.get(path.split('/')[2])?.stageId ?? nextLesson(data)?.stageId;
+  const [section, pageId] = path.split('/').slice(1);
+  const activeStage = (section === 'quiz' ? pageId : lessonById.get(pageId)?.stageId) ?? nextLesson(data)?.stageId;
   const theme = data.preferences.theme;
   const results = searchOpen && query.trim() ? searchLessons(query).slice(0, 8) : null;
   const accountStatus = account ? 'Đã đăng nhập' : authStatus === 'loading' ? 'Đang kiểm tra phiên…'
@@ -152,6 +153,7 @@ export function Shell({ children }: { children: ReactNode }) {
             const completed = stage.lessons.filter((lesson) => statusOf(data, lesson.id) === 'completed').length;
             const expanded = stageExpansion[stage.id] ?? (activeStage === stage.id);
             const listId = `sidebar-lessons-${stage.id}`;
+            const quizHref = `/quiz/${stage.id}`;
             return <div key={stage.id}>
               <div className={`sidebar-stage-row ${activeStage === stage.id ? 'stage-active' : ''}`}>
                 <Link href={`/roadmap#${stage.id}`} onClick={() => { openStage(stage.id); setMenuPath(null); }}>
@@ -174,6 +176,12 @@ export function Shell({ children }: { children: ReactNode }) {
                     </Link>
                   </li>;
                 }) : null}
+                {expanded && <li className="sidebar-stage-quiz">
+                  <Link href={quizHref} prefetch={false} aria-current={path === quizHref ? 'page' : undefined}
+                    onClick={() => setMenuPath(null)}>
+                    <ClipboardList aria-hidden="true" /><span>Trắc nghiệm cuối chặng</span>
+                  </Link>
+                </li>}
               </ul>
             </div>;
           })}
