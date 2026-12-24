@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { Suspense } from 'react';
 import { notFound } from 'next/navigation';
-import { ArrowLeft, ChevronRight } from 'lucide-react';
+import { ArrowLeft, ChevronRight, ClipboardList } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
 import { Button } from '@/components/ui/button';
 import { CodeBlock } from '@/features/lessons/code-block';
@@ -63,6 +63,10 @@ async function LessonContent({ params }: LessonPageProps) {
           <h3>Tóm tắt</h3><p>{content.summary}</p><a className="text-link" href={content.source}>Tài liệu chính thức</a>
         </section>
         <section id="notes" className="lesson-section"><h2>Ghi chú của tôi</h2><Notes lessonId={lessonId} /></section>
+        {stage.lessons.at(-1)?.id === lessonId && <section className="panel quiz-lesson-cta" aria-labelledby="chapter-quiz-title">
+          <div><h2 id="chapter-quiz-title">Trắc nghiệm cuối chặng</h2><p>Ôn lại kiến thức của chặng {stage.title}.</p></div>
+          <Button asChild><Link href={`/quiz/${stage.id}`}><ClipboardList aria-hidden="true" /> Làm trắc nghiệm</Link></Button>
+        </section>}
         <nav className="lesson-pager" aria-label="Các bài liền kề">
           <Button asChild><Link href={previous ? `/learn/${previous.id}` : '/roadmap'}><ArrowLeft />{previous ? 'Bài trước' : 'Về lộ trình'}</Link></Button>
           {previous ? <Button asChild variant="ghost"><Link href="/roadmap">Về lộ trình</Link></Button> : null}
