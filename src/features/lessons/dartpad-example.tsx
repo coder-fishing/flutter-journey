@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { fundamentalsEntrypoints } from './dartpad-catalog';
 
 export function DartPadExample({ lessonId, title }: { lessonId: string; title: string }) {
   const [pad, setPad] = useState<{ embedded: string; standalone: string } | null>(null);
@@ -11,13 +12,16 @@ export function DartPadExample({ lessonId, title }: { lessonId: string; title: s
 
     async function loadExample() {
       try {
-        const response = await fetch('/dartpad/flutter-fundamentals.tar.gz', { signal: controller.signal });
+        const archivePath = lessonId in fundamentalsEntrypoints
+          ? '/dartpad/flutter-fundamentals.tar.gz'
+          : '/dartpad/flutter-journey.tar.gz';
+        const response = await fetch(archivePath, { signal: controller.signal });
         if (!response.ok) throw new Error('Example archive unavailable');
         const bytes = new Uint8Array(await response.arrayBuffer());
         if (controller.signal.aborted) return;
         // Give DartPad the archive bytes so the iframe needs no access to the host origin.
         const archive = `data:application/gzip;base64,${btoa(Array.from(bytes, (byte) => String.fromCharCode(byte)).join(''))}`;
-        const entrypoint = `lib/${lessonId.replaceAll('-', '_')}.dart`;
+        const entrypoint = fundamentalsEntrypoints[lessonId] ?? `lib/${lessonId.replaceAll('-', '_')}.dart`;
         const url = new URL('https://dartpad.dev/');
         url.search = new URLSearchParams({ url: archive, file: entrypoint, entrypoint, sdk: 'flutter' }).toString();
         const standalone = url.href;
