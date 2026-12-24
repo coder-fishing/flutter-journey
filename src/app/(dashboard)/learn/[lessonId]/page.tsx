@@ -5,6 +5,7 @@ import { ArrowLeft, ChevronRight } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
 import { Button } from '@/components/ui/button';
 import { CodeBlock } from '@/features/lessons/code-block';
+import { DartPadExample } from '@/features/lessons/dartpad-example';
 import { lessonById, lessons, stageById } from '@/features/lessons/curriculum';
 import { materials } from '@/features/lessons/materials';
 import { LessonControls } from '@/features/lessons/lesson-controls';
@@ -51,6 +52,7 @@ async function LessonContent({ params }: LessonPageProps) {
         <section id="theory" className="lesson-section markdown"><h2>Lý thuyết</h2><ReactMarkdown>{content.theory}</ReactMarkdown><h3>Lỗi thường gặp</h3><ReactMarkdown>{content.mistake}</ReactMarkdown></section>
         <section id="examples" className="lesson-section"><h2>Ví dụ</h2><p>{content.scenario}</p><CodeBlock example={content.example} />
           <p>{content.explanation}</p><h3>Kết quả mong đợi</h3><p>{content.result}</p>
+          {lesson.stageId === 'fundamentals' ? <DartPadExample key={lesson.id} lessonId={lesson.id} title={lesson.title} /> : null}
         </section>
         {content.comparison ? <section id="comparison" className="lesson-section"><h2>So sánh React Native</h2>
           <p>{content.comparison.analogy}</p><p>{content.comparison.difference}</p>

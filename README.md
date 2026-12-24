@@ -71,4 +71,10 @@ python tests/workflows.py
 
 Chạy `python tests/auth.py` với một bản app đã cấu hình Supabase để kiểm tra giao diện và vòng đời phiên qua phản hồi API mô phỏng.
 
-Ví dụ Dart là snippet học tập và chạy trong môi trường Flutter phù hợp. App tô màu và cho sao chép mã, không nhúng Dart runtime.
+App tô màu và cho sao chép đoạn mã. Mười bài Flutter Fundamentals hiện sẵn DartPad trong mục Ví dụ. Bấm Run trong DartPad để chạy mã.
+
+Sau khi sửa mã trong `examples/flutter-fundamentals`, đóng gói lại trước khi deploy:
+
+```sh
+tar -czf public/dartpad/flutter-fundamentals.tar.gz -C examples/flutter-fundamentals pubspec.yaml lib
+```
