@@ -77,12 +77,13 @@ python tests/workflows.py
 
 Chạy `python tests/auth.py` với một bản app đã cấu hình Supabase để kiểm tra giao diện và vòng đời phiên qua phản hồi API mô phỏng.
 
+App tô màu và cho sao chép đoạn mã. Những bài có ví dụ chạy được trên Flutter Web hiện DartPad ngay trong mục Ví dụ. Các bài cần thiết bị native, plugin hệ điều hành, kiểm thử hoặc công cụ phát hành vẫn dùng mã minh họa và hướng dẫn thực hành.
 Chạy `python tests/quizzes.py` để kiểm tra 8 bài trắc nghiệm, chấm điểm, làm lại và lưu điểm. Đặt `JOURNEY_QUIZ_TEST_AUTH=1` nếu bản app có cấu hình Supabase và cần kiểm tra cách tách điểm của khách và tài khoản. Bài kiểm tra dùng phản hồi Supabase mô phỏng.
 
-App tô màu và cho sao chép đoạn mã. Mười bài Flutter Fundamentals hiện sẵn DartPad trong mục Ví dụ. Bấm Run trong DartPad để chạy mã.
 
-Sau khi sửa mã trong `examples/flutter-fundamentals`, đóng gói lại trước khi deploy:
+Sau khi sửa mã ví dụ, đóng gói lại hai kho lưu trữ trước khi deploy:
 
 ```sh
 tar -czf public/dartpad/flutter-fundamentals.tar.gz -C examples/flutter-fundamentals pubspec.yaml lib
+tar -czf public/dartpad/flutter-journey.tar.gz -C examples/flutter-journey pubspec.yaml lib
 ```

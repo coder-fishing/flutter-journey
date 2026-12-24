@@ -23,6 +23,8 @@
 # Flutter lesson examples
 /examples/flutter-fundamentals/.dart_tool/
 /examples/flutter-fundamentals/build/
+/examples/flutter-journey/.dart_tool/
+/examples/flutter-journey/build/
 
 # misc
 .DS_Store
