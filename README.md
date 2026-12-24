@@ -60,6 +60,12 @@ Supabase quản lý việc lưu và làm mới phiên trên trình duyệt. Tron
 2. Thêm entry cùng ID trong file nội dung dưới `src/features/lessons/content`. Cung cấp phần định nghĩa, cơ chế, ví dụ, bài tập và tài liệu chính thức. Thêm ví dụ đối chiếu React Native khi phù hợp.
 3. Chạy typecheck và build. Bộ nạp nội dung kiểm tra mapping một-một giữa mục lục và bài học.
 
+## Trắc nghiệm cuối chặng
+
+Mở **Trắc nghiệm cuối chặng** từ thẻ chặng trên Lộ trình hoặc từ bài học cuối của chặng. Mỗi chặng có 10 câu. Sau khi nộp bài, bạn có thể xem điểm, đọc giải thích và về đúng bài để ôn lại. Điểm tốt nhất lưu trên trình duyệt, tách theo khách và từng tài khoản. Tải lại trang sẽ bắt đầu lượt làm mới. Điểm trắc nghiệm không thay đổi tiến độ bài học.
+
+Sửa câu hỏi theo chặng trong `src/features/quizzes/content`. Giữ ID ổn định, chọn đáp án `a`–`d` tương ứng với bốn lựa chọn, viết lời giải và gắn ID bài học cùng chặng. Mỗi chặng cần đúng 10 câu và mỗi bài học cần ít nhất một câu liên quan. Server kiểm tra cấu trúc ngân hàng khi nạp và chấm điểm qua `/api/quizzes/score`.
+
 ## Kiểm thử trình duyệt
 
 Script `tests/workflows.py` dùng Python Playwright. Chạy server ở cổng 3107 hoặc định nghĩa `JOURNEY_URL`. Nếu dùng Chrome đã cài trên máy, đặt `JOURNEY_BROWSER` thành đường dẫn executable. Script tạo ảnh kiểm tra và bản sao lưu thử nghiệm dưới `.next/journey-test`.
@@ -70,6 +76,8 @@ python tests/workflows.py
 ```
 
 Chạy `python tests/auth.py` với một bản app đã cấu hình Supabase để kiểm tra giao diện và vòng đời phiên qua phản hồi API mô phỏng.
+
+Chạy `python tests/quizzes.py` để kiểm tra 8 bài trắc nghiệm, chấm điểm, làm lại và lưu điểm. Đặt `JOURNEY_QUIZ_TEST_AUTH=1` nếu bản app có cấu hình Supabase và cần kiểm tra cách tách điểm của khách và tài khoản. Bài kiểm tra dùng phản hồi Supabase mô phỏng.
 
 App tô màu và cho sao chép đoạn mã. Mười bài Flutter Fundamentals hiện sẵn DartPad trong mục Ví dụ. Bấm Run trong DartPad để chạy mã.
 

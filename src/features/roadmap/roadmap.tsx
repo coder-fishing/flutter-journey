@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useState } from 'react';
-import { ArrowDownRight, ArrowRight, Check, ChevronDown, Circle, Search } from 'lucide-react';
+import { ArrowDownRight, ArrowRight, Check, ChevronDown, Circle, ClipboardList, Search } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { lessons, searchLessons, stages } from '@/features/lessons/curriculum';
 import { continueId, nextLesson, setProgress, statusOf, toggleStage, useJourney } from '@/features/progress/store';
@@ -83,6 +83,9 @@ export function Roadmap() {
                   </li>;
                 })}
               </ul>
+              <Link className="stage-quiz-link" href={`/quiz/${stage.id}`} prefetch={false}>
+                <ClipboardList aria-hidden="true" /> Trắc nghiệm cuối chặng <ArrowRight aria-hidden="true" />
+              </Link>
             </article>
           </li>;
         })}

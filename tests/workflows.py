@@ -20,7 +20,7 @@ with sync_playwright() as playwright:
     expect(page.get_by_role("heading", name="Từng bước xây ứng dụng Flutter vững chắc.")).to_be_visible()
     expect(page.get_by_role("heading", name="Các bài học nối tiếp nhau")).to_be_visible()
     expect(page.locator(".public-map-stage")).to_have_count(8)
-    page.get_by_role("button", name="01 Flutter Fundamentals, 10 bài học").click()
+    page.locator(".public-map-stage summary").filter(has_text="Flutter Fundamentals").click()
     expect(page.get_by_role("link", name="StatelessWidget", exact=True)).to_be_visible()
     page.screenshot(path=OUT / "public-home.png", full_page=True)
     print("PASS public homepage lesson map and direct lesson links", flush=True)
