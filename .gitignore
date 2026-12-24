@@ -20,6 +20,10 @@
 # production
 /build
 
+# Flutter lesson examples
+/examples/flutter-fundamentals/.dart_tool/
+/examples/flutter-fundamentals/build/
+
 # misc
 .DS_Store
 *.pem
